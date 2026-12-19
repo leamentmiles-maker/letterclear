@@ -9,6 +9,10 @@ ollama pull llama3.1
 curl http://localhost:11434/v1/models
 
 
+open your program folder in terminal by going to it's directory 
+
+cd ~/Desktop/letterclear
+
 # Find process on port 5000
 lsof -i :5000
 # or
