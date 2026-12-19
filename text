@@ -1,0 +1,8 @@
+letterclear/
+├── app.py
+├── requirements.txt
+├── .env
+├── .env.example
+├── uploads/
+└── templates/
+    └── index.html

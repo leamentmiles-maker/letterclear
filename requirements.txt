@@ -1,0 +1,8 @@
+flask
+pytesseract
+pdf2image
+pillow
+openai
+python-dotenv
+gunicorn
+waitress

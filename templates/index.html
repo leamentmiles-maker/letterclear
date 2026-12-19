@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LetterClear — Decode your official letters</title>
+  <style>
+    /* ============================================================
+       THEMES
+       ============================================================ */
+    [data-theme="neon"] {
+      --bg: #050810;
+      --surface: #0a1320;
+      --surface-2: #121b2e;
+      --border: #1e2a42;
+      --text: #e6edf7;
+      --text-dim: #8899b5;
+      --accent: #00e5ff;
+      --accent-2: #ff00e5;
+      --danger: #ff3366;
+      --success: #00ff88;
+      --warn: #ffaa00;
+      --glow-a: rgba(0, 229, 255, 0.12);
+      --glow-b: rgba(255, 0, 229, 0.10);
+    }
+    [data-theme="matrix"] {
+      --bg: #000000;
+      --surface: #0a0f0a;
+      --surface-2: #121a12;
+      --border: #1a3a1a;
+      --text: #d4ffd4;
+      --text-dim: #6a9a6a;
+      --accent: #00ff41;
+      --accent-2: #008822;
+      --danger: #ff4444;
+      --success: #00ff41;
+      --warn: #ffcc00;
+      --glow-a: rgba(0, 255, 65, 0.15);
+      --glow-b: rgba(0, 255, 65, 0.08);
+    }
+    [data-theme="sunset"] {
+      --bg: #1a0a1a;
+      --surface: #241020;
+      --surface-2: #331828;
+      --border: #4a2038;
+      --text: #fff0e6;
+      --text-dim: #b89090;
+      --accent: #ff6b35;
+      --accent-2: #ff2d95;
+      --danger: #ff2266;
+      --success: #66ff88;
+      --warn: #ffcc44;
+      --glow-a: rgba(255, 107, 53, 0.15);
+      --glow-b: rgba(255, 45, 149, 0.12);
+    }
+    [data-theme="nord"] {
+      --bg: #1b2230;
+      --surface: #242d3f;
+      --surface-2: #2e3a52;
+      --border: #3b4a68;
+      --text: #eceff4;
+      --text-dim: #8a99b5;
+      --accent: #88c0d0;
+      --accent-2: #b48ead;
+      --danger: #bf616a;
+      --success: #a3be8c;
+      --warn: #ebcb8b;
+      --glow-a: rgba(136, 192, 208, 0.12);
+      --glow-b: rgba(180, 142, 173, 0.10);
+    }
+    [data-theme="blood"] {
+      --bg: #0a0000;
+      --surface: #150505;
+      --surface-2: #220a0a;
+      --border: #3a0a0a;
+      --text: #f0e0e0;
+      --text-dim: #a08080;
+      --accent: #ff2222;
+      --accent-2: #ffaa00;
+      --danger: #ff0000;
+      --success: #00ff66;
+      --warn: #ffaa00;
+      --glow-a: rgba(255, 34, 34, 0.15);
+      --glow-b: rgba(255, 170, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 20% 0%, var(--glow-a), transparent 45%),
+        radial-gradient(ellipse at 80% 100%, var(--glow-b), transparent 45%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      padding: 2rem 1rem 4rem;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.25rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+    }
+
+    .tagline {
+      color: var(--text-dim);
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-picker {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .theme-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .theme-dot:hover { transform: scale(1.15); }
+    .theme-dot.active {
+      border-color: var(--text);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    .theme-dot[data-theme="neon"]   { background: linear-gradient(135deg, #00e5ff, #ff00e5); }
+    .theme-dot[data-theme="matrix"] { background: linear-gradient(135deg, #00ff41, #003300); }
+    .theme-dot[data-theme="sunset"] { background: linear-gradient(135deg, #ff6b35, #ff2d95); }
+    .theme-dot[data-theme="nord"]   { background: linear-gradient(135deg, #88c0d0, #b48ead); }
+    .theme-dot[data-theme="blood"]  { background: linear-gradient(135deg, #ff2222, #ffaa00); }
+
+    /* ---------- Donate button ---------- */
+    .donate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: var(--bg);
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      box-shadow: 0 4px 20px color-mix(in srgb, var(--accent-2) 45%, transparent);
+      transition: transform 0.15s, box-shadow 0.25s;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .donate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px color-mix(in srgb, var(--accent-2) 70%, transparent);
+    }
+    .donate-btn:active { transform: translateY(0); }
+    .donate-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--bg);
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      10% { transform: scale(1.18); }
+      20% { transform: scale(1); }
+      30% { transform: scale(1.12); }
+      40% { transform: scale(1); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .card-title {
+      margin: 0 0 1.25rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+    }
+
+    .flash {
+      background: color-mix(in srgb, var(--danger) 20%, var(--surface));
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .field-row { margin-bottom: 1rem; }
+
+    label {
+      display: block;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    input[type="file"] {
+      padding: 0.6rem;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--accent);
+      color: var(--bg);
+      border: 0;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 0.85rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--bg);
+      border: 0;
+      padding: 0.95rem 2.2rem;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    button.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px color-mix(in srgb, var(--accent) 60%, transparent);
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-field {
+      margin-bottom: 1rem;
+      padding: 1rem 1.1rem;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .field-value {
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .quote {
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      margin: 0.5rem 0;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .quote.unverified {
+      border-left-color: var(--danger);
+      opacity: 0.75;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      margin-right: 0.35rem;
+      margin-bottom: 0.25rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .confidence {
+      display: inline-block;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .confidence-high   { background: color-mix(in srgb, var(--success) 22%, transparent); color: var(--success); }
+    .confidence-medium { background: color-mix(in srgb, var(--warn) 22%, transparent);    color: var(--warn); }
+    .confidence-low    { background: color-mix(in srgb, var(--danger) 22%, transparent);  color: var(--danger); }
+
+    .doc-list { margin: 0; padding-left: 1.25rem; }
+    .doc-list li { margin-bottom: 0.3rem; }
+
+    details.raw { margin-top: 1rem; }
+    details.raw summary {
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      padding: 0.4rem 0;
+    }
+    details.raw pre {
+      background: var(--surface-2);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+
+    .footer-donate {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+
+    .hint {
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      margin-top: 0.5rem;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--bg);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .privacy-note {
+      background: color-mix(in srgb, var(--success) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--success);
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>LetterClear</h1>
+        <p class="tagline">Decode confusing official letters in seconds.</p>
+      </div>
+      <div class="header-actions">
+        <a href="https://buy.stripe.com/9B64gz2sAffF1w2dyO4ko02"
+           target="_blank" rel="noopener noreferrer"
+           class="donate-btn" title="Support LetterClear">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s-7.5-4.6-10-9.5C.5 7.5 3 3.5 7 3.5c2.2 0 3.9 1.2 5 2.8 1.1-1.6 2.8-2.8 5-2.8 4 0 6.5 4 5 8-2.5 4.9-10 9.5-10 9.5z"/>
+          </svg>
+          Support
+        </a>
+        <div class="theme-picker" title="Change theme">
+          <button class="theme-dot" data-theme="neon"   title="Neon"></button>
+          <button class="theme-dot" data-theme="matrix" title="Matrix"></button>
+          <button class="theme-dot" data-theme="sunset" title="Sunset"></button>
+          <button class="theme-dot" data-theme="nord"   title="Nord"></button>
+          <button class="theme-dot" data-theme="blood"  title="Blood"></button>
+        </div>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" enctype="multipart/form-data" id="main-form">
+      <div class="card">
+        <h2 class="card-title">AI Provider</h2>
+
+        <div class="field-row">
+          <label for="provider">Provider</label>
+          <select name="provider" id="provider" required>
+            {% for p in providers %}
+              <option value="{{ p.name }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-row">
+            <label for="api_key">API Key</label>
+            <input type="password" name="api_key" id="api_key"
+                   autocomplete="off" placeholder="sk-...">
+          </div>
+          <div class="field-row">
+            <label for="model">Model</label>
+            <input type="text" name="model" id="model"
+                   autocomplete="off" placeholder="auto">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label for="base_url">Base URL</label>
+          <input type="text" name="base_url" id="base_url"
+                 autocomplete="off" placeholder="auto (provider default)">
+          <p class="hint">
+            Leave any field empty to use its default or the matching <code>.env</code> variable as a fallback.
+          </p>
+        </div>
+
+        <p class="privacy-note">
+          🔒 Your key, model, and base URL are saved only in this browser's localStorage.
+          They are sent to the server only when you submit a letter, and never written to disk.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Upload Letter</h2>
+        <div class="field-row">
+          <label for="letter">Photo or PDF</label>
+          <input type="file" name="letter" id="letter"
+                 accept=".png,.jpg,.jpeg,.tif,.tiff,.pdf" required>
+        </div>
+        <button type="submit" class="primary" id="submit-btn">
+          <span id="btn-text">Analyze Letter</span>
+        </button>
+        <p class="hint">
+          Uploads are deleted immediately after OCR. This is not legal advice.
+        </p>
+      </div>
+    </form>
+
+    {% if result %}
+    <div class="card">
+      <h2 class="card-title">Analysis Result</h2>
+      <p>
+        <span class="badge">provider: {{ result._provider }}</span>
+        <span class="badge">model: {{ result._model }}</span>
+        <span class="badge">mode: {{ result._mode }}</span>
+      </p>
+
+      <div class="result-field">
+        <div class="field-label">Plain-Language Summary</div>
+        <div class="field-value">{{ result.summary }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Deadline</div>
+        <div class="field-value">{{ result.deadline }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Amount Owed</div>
+        <div class="field-value">{{ result.amount_owed }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Action Required</div>
+        <div class="field-value">{{ result.action_required }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Documents You Need</div>
+        <div class="field-value">
+          {% if result.documents_needed %}
+            <ul class="doc-list">
+              {% for d in result.documents_needed %}<li>{{ d }}</li>{% endfor %}
+            </ul>
+          {% else %}
+            <em style="color: var(--text-dim);">None listed</em>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">What Happens If You Ignore It</div>
+        <div class="field-value">{{ result.consequences_if_ignored }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Call Script</div>
+        <div class="quote">{{ result.call_script }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Draft Reply</div>
+        <div class="quote">{{ result.draft_reply }}</div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Confidence</div>
+        <div class="field-value">
+          <span class="confidence confidence-{{ result.confidence }}">{{ result.confidence }}</span>
+        </div>
+      </div>
+
+      <div class="result-field">
+        <div class="field-label">Source Quotes From Your Letter</div>
+        <div class="field-value">
+          {% for c in result.citations %}
+            <div class="quote {% if not c.verified %}unverified{% endif %}">
+              <strong style="color: var(--accent);">{{ c.field }}</strong>
+              {% if not c.verified %}
+                <em style="color: var(--danger);"> — could not be verified in OCR text</em>
+              {% endif %}
+              <br>"{{ c.quote }}"
+              <br><em style="color: var(--text-dim);">{{ c.reason }}</em>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <details class="raw">
+        <summary>Show Raw OCR Text</summary>
+        <pre>{{ raw_text }}</pre>
+      </details>
+    </div>
+    {% endif %}
+
+    <div class="footer-donate">
+      <a href="https://buy.stripe.com/9B64gz2sAffF1w2dyO4ko02"
+         target="_blank" rel="noopener noreferrer"
+         class="donate-btn" title="Support LetterClear">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-7.5-4.6-10-9.5C.5 7.5 3 3.5 7 3.5c2.2 0 3.9 1.2 5 2.8 1.1-1.6 2.8-2.8 5-2.8 4 0 6.5 4 5 8-2.5 4.9-10 9.5-10 9.5z"/>
+        </svg>
+        Love the tool? Support development
+      </a>
+    </div>
+
+    <p class="footer-note">LetterClear · not legal advice · letters deleted after processing</p>
+  </div>
+
+  <script>
+    /* ---------- Theme switcher ---------- */
+    const dots = document.querySelectorAll('.theme-dot');
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('lc_theme', t);
+      dots.forEach(d => d.classList.toggle('active', d.dataset.theme === t));
+    }
+    dots.forEach(d => d.addEventListener('click', () => setTheme(d.dataset.theme)));
+    setTheme(localStorage.getItem('lc_theme') || 'neon');
+
+    /* ---------- Provider defaults (from server) ---------- */
+    const providerDefaults = {{ providers | tojson }};
+
+    const providerSel = document.getElementById('provider');
+    const apiKeyInput = document.getElementById('api_key');
+    const modelInput  = document.getElementById('model');
+    const baseInput   = document.getElementById('base_url');
+
+    function updatePlaceholders() {
+      const p = providerDefaults.find(x => x.name === providerSel.value);
+      if (!p) return;
+      modelInput.placeholder = p.default_model || 'auto';
+      baseInput.placeholder  = p.default_base  || 'SDK default';
+      if (p.env_key) {
+        apiKeyInput.placeholder = `leave empty to use ${p.env_key} from .env`;
+      } else {
+        apiKeyInput.placeholder = 'not required for this provider';
+      }
+    }
+
+    /* Restore saved values */
+    ['provider', 'api_key', 'model', 'base_url'].forEach(name => {
+      const saved = localStorage.getItem('lc_' + name);
+      const el = document.querySelector(`[name="${name}"]`);
+      if (saved !== null && el) el.value = saved;
+    });
+
+    updatePlaceholders();
+    providerSel.addEventListener('change', updatePlaceholders);
+
+    /* Persist on change */
+    ['provider', 'api_key', 'model', 'base_url'].forEach(name => {
+      const el = document.querySelector(`[name="${name}"]`);
+      if (el) {
+        el.addEventListener('change', () => {
+          localStorage.setItem('lc_' + name, el.value);
+        });
+      }
+    });
+
+    /* Spinner on submit */
+    document.getElementById('main-form').addEventListener('submit', () => {
+      const btn = document.getElementById('submit-btn');
+      const txt = document.getElementById('btn-text');
+      btn.disabled = true;
+      txt.innerHTML = '<span class="spinner"></span>Analyzing...';
+    });
+  </script>
+</body>
+</html>
