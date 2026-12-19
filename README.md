@@ -13,6 +13,8 @@ open your program folder in terminal by going to it's directory
 
 cd ~/Desktop/letterclear
 
+you can skip kill commands if your port isn't running anything I'd just do it incase you run an other program in the future that uses that port or when finished with program 
+
 # Find process on port 5000
 lsof -i :5000
 # or
