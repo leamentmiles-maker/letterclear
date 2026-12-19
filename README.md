@@ -1,3 +1,4 @@
+git clone https://github.com/leamentmiles-maker/letterclear.git
 
 pkill -f llama-server
 
